@@ -107,7 +107,6 @@ def load_robot(number: int, year: int, data_dir: Path = DATA_DIR) -> Robot:
     team.wins = int((scores["result"] == "win").sum())
     team.losses = int((scores["result"] == "loss").sum())
     team.ties = int((scores["result"] == "tie").sum())
-    team.record = f"{team.wins}-{team.losses}-{team.ties}"
     team.average_score = _mean(scores["score"])
     team.score_std = _standard_deviation(scores["score"])
     team.average_win_score = _mean(scores.loc[scores["result"] == "win", "score"])

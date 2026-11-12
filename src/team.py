@@ -13,30 +13,22 @@ class Team:  # pylint: disable=too-many-instance-attributes
         self.wins = 0
         self.losses = 0
         self.ties = 0
-        self.record = f"{self.wins}-{self.losses}-{self.ties}"
         self.average_score: Optional[float] = None
         self.score_std: Optional[float] = None
         self.average_win_score: Optional[float] = None
         self.average_loss_score: Optional[float] = None
 
-    # def __eq__(self, other: object) -> bool:
-    #     """Two teams are equal if they have the same number.
-    #     The team names are non-unique, whereas numbers are unique discriminators"""
-    #     if not isinstance(other, Team):
-    #         return NotImplemented
-    #     return self.number == other.number
+    @property
+    def record(self) -> str:
+        """Gets the team's win-loss-tie record, e.g. "3-1-0"."""
+        return f"{self.wins}-{self.losses}-{self.ties}"
 
     def __repr__(self) -> str:
         return (
-            f"record={self.wins}-{self.losses}-{self.ties}, "
+            f"record={self.record}, "
             f"matches={self.matches_played}, avg={self.average_score}, std={self.score_std}, "
             f"avg_win={self.average_win_score}, avg_loss={self.average_loss_score})"
         )
-
-    # def check_if_team_same_district(self, other: "Team") -> bool:
-    #     """ Checks if two teams are in the same district.
-    #     Teams in the same district will generally compete at the same events."""
-    #     return self.district == other.district
 
 
 class Robot(Team):
@@ -71,19 +63,18 @@ class Alliance(Team):
     """An alliance of 3 robots competing in the FIRST Robotics Competition"""
 
     def __init__(self, *robots: Robot) -> None:
-        self.robots = robots
-        super().__init__(year=self.robots[0].year)
-
         if (
             len(robots) == 0
             or len(robots) > 3
             or any(robot.year is None for robot in robots)
-            or any(robot.year != self.year for robot in robots)
+            or any(robot.year != robots[0].year for robot in robots)
         ):
             raise ValueError(
                 "Invalid set of robots provided. Ensure you provided up to 3 unique robots, "
                 "and all robots on the alliance competed in the provided year."
             )
+        self.robots = robots
+        super().__init__(year=self.robots[0].year)
 
     @property
     def robot_names(self) -> str:

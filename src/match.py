@@ -72,12 +72,9 @@ def _record_results(a: Alliance, result: str, score: int) -> None:
 
     a.matches_played += 1
     a.average_score = (
-        (a.average_score if a.average_score is not None else 0)
-        * (a.matches_played - 1)
+        (a.average_score if a.average_score is not None else 0) * (a.matches_played - 1)
         + score
     ) / a.matches_played
-
-    a.record = f"{a.wins}-{a.losses}-{a.ties}"
 
 
 def simulate_match(red: Alliance, blue: Alliance) -> str:

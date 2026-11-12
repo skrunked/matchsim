@@ -1,4 +1,4 @@
-"""Builds Team objects with season statistics from the Statbotics V3 dataset in res/."""
+"""Builds Robot objects with season statistics from the Statbotics V3 dataset in res/."""
 import sys
 from pathlib import Path
 from typing import Optional
@@ -7,7 +7,7 @@ import pandas as pd
 
 sys.path.append('.')
 
-from src.team import Team
+from src.team import Robot
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "res" / "Statbotics V3"
 ALLIANCE_SLOTS = {
@@ -18,7 +18,7 @@ MATCH_COLUMNS = (["year", "status", "winner", "red_score", "blue_score"]
                  + ALLIANCE_SLOTS["red"] + ALLIANCE_SLOTS["blue"])
 
 
-def mean(scores: "pd.Series[float]") -> Optional[float]:
+def _mean(scores: "pd.Series[float]") -> Optional[float]:
     """Gets the mean of the provided match scores. 
     Args:
         scores: pd.Series[float]
@@ -29,19 +29,20 @@ def mean(scores: "pd.Series[float]") -> Optional[float]:
         return None
     return round(float(scores.mean()), 2)
 
-def variance(scores: "pd.Series[float]") -> Optional[float]:
-    """Gets the variance of the provided match scores. 
+def _standard_deviation(scores: "pd.Series[float]") -> Optional[float]:
+    """Gets the standard deviation of the provided match scores. 
     Args:
         scores: pd.Series[float]
             Match scores.
     Returns:
-        Optional[float]: the mean rounded to two places, or None if there are no scores."""
+        Optional[float]: the standard deviation rounded to two places, 
+        or None if there are no scores."""
     if scores.empty:
         return None
-    return round(float(scores.var()), 2)
+    return round(float(scores.std()), 2)
 
 
-def team_match_scores(number: int, year: int, data_dir: Path) -> pd.DataFrame:
+def _team_match_scores(number: int, year: int, data_dir: Path) -> pd.DataFrame:
     """Gets a record of the matches played by the given team in the given year. 
     Args:
         number: int
@@ -53,9 +54,10 @@ def team_match_scores(number: int, year: int, data_dir: Path) -> pd.DataFrame:
             Defaults to DATA_DIR.
     Returns:
         pd.DataFrame:
-        one row per completed match the team played in that year, 
-        with the team's alliance score and the match result from the team's perspective
-        ("win", "loss", "tie", or "none" for matches with no winner)."""
+            one row per completed match the team played in that year, 
+            with the team's alliance score and the match result from the team's perspective
+            ("win", "loss", "tie", or "none" for matches with no winner).
+    """
     matches = pd.read_csv(data_dir / "matches.csv", usecols=MATCH_COLUMNS, dtype=str)
     matches = matches[(matches["year"] == str(year)) & (matches["status"] == "Completed")]
 
@@ -73,7 +75,7 @@ def team_match_scores(number: int, year: int, data_dir: Path) -> pd.DataFrame:
     return pd.concat(rows)
 
 
-def load_team(number: int, year: int, data_dir: Path = DATA_DIR) -> Team:
+def load_robot(number: int, year: int, data_dir: Path = DATA_DIR) -> Robot:
     """Creates a Team for the given team number with its statistics for the given year.
     Args:
         number: int
@@ -94,18 +96,26 @@ def load_team(number: int, year: int, data_dir: Path = DATA_DIR) -> Team:
         raise ValueError(f"Team {number} has no data for {year}.")
 
     district = season["district"].iloc[0]
-    team = Team(name=str(season["name"].iloc[0]),
+    team = Robot(name=str(season["name"].iloc[0]),
                 number=number,
                 active_last_season=bool((team_rows["year"] == year - 1).any()),
                 district="" if pd.isna(district) else str(district))
 
-    scores = team_match_scores(number, year, data_dir)
+    scores = _team_match_scores(number, year, data_dir)
     team.year = year
     team.matches_played = len(scores)
     team.wins = int((scores["result"] == "win").sum())
     team.losses = int((scores["result"] == "loss").sum())
     team.ties = int((scores["result"] == "tie").sum())
-    team.average_score = mean(scores["score"])
-    team.average_win_score = mean(scores.loc[scores["result"] == "win", "score"])
-    team.average_loss_score = mean(scores.loc[scores["result"] == "loss", "score"])
+    team.record = f"{team.wins}-{team.losses}-{team.ties}"
+    team.average_score = _mean(scores["score"])
+    team.score_std = _standard_deviation(scores["score"])
+    team.average_win_score = _mean(scores.loc[scores["result"] == "win", "score"])
+    team.average_loss_score = _mean(scores.loc[scores["result"] == "loss", "score"])
     return team
+
+if __name__ == "__main__":
+    if len(sys.argv) != 3:
+        print("Usage: python src/team_stats.py <team number> <year>")
+        sys.exit(1)
+    print(load_robot(int(sys.argv[1]), int(sys.argv[2])))

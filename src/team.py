@@ -1,5 +1,6 @@
 """Object representations of concepts crucial to my project."""
 
+from collections.abc import Iterable, Iterator, Sized
 from typing import Optional
 
 
@@ -59,7 +60,7 @@ class Robot(Team):
         )
 
 
-class Alliance(Team):
+class Alliance(Team, Iterable[Robot], Sized):
     """An alliance of 3 robots competing in the FIRST Robotics Competition"""
 
     def __init__(self, *robots: Robot) -> None:
@@ -92,3 +93,15 @@ class Alliance(Team):
             f"matches={self.matches_played}, avg={self.average_score}, std={self.score_std}, "
             f"avg_win={self.average_win_score}, avg_loss={self.average_loss_score})"
         )
+
+    def __iter__(self) -> Iterator[Robot]:
+        """Returns an iterator over the robots in the alliance."""
+        return iter(self.robots)
+
+    def __len__(self) -> int:
+        return len(self.robots)
+
+    def __contains__(self, other: object) -> bool:
+        if not isinstance(other, Robot):
+            return False
+        return other in self.robots

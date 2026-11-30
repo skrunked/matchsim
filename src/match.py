@@ -21,7 +21,7 @@ def _alliance_score(alliance: Alliance) -> int:
     Returns:
         int: the predicted score for the alliance.
     """
-    if any(robot.average_score is None for robot in alliance.robots):
+    if any(robot.average_score is None for robot in alliance):
         raise ValueError(
             f"One or more robots have no recorded matches for the year {alliance.year}."
         )
@@ -30,11 +30,11 @@ def _alliance_score(alliance: Alliance) -> int:
         # Prune None values to prevent MyPy from complaining.
         # Any robot having None as its average score would already raise a ValueError.
         robot.average_score
-        for robot in alliance.robots
+        for robot in alliance
         if robot.average_score is not None
     ]
 
-    score = math.floor(sum(validated_scores) / len(alliance.robots))
+    score = math.floor(sum(validated_scores) / len(alliance))
     return score
 
 

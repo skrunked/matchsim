@@ -1,21 +1,57 @@
 """Tests for Project files"""
 
 import sys
+from typing import Optional
+
+import pytest
+
 sys.path.append('.')
 
-from src.team import Team
+from src.team import Alliance, Robot
 
 class TestTeam:
     """Tests for the Team class."""
     def test_team_equality_different_numbers(self) -> None:
         """tests that two teams with the same name and different numbers are not equal"""
-        assert Team("AZTECHS", 157, "True", "NE") != Team("AZTECHS", 12566, "True", "NE")
+        assert Robot("AZTECHS", 157, True, "NE") != Robot("AZTECHS", 12566, True, "NE")
 
     def test_team_equality_same_number(self) -> None:
         """tests that two teams with the same name and the same number are  equal"""
-        assert Team("AZTECHS", 157, "True", "NE") == Team("AZTECHS", 157, "True", "NE")
+        assert Robot("AZTECHS", 157, True, "NE") == Robot("AZTECHS", 157, True, "NE")
 
-    def test_team_districts(self) -> None:
-        """tests that two teams are in the same district"""
-        assert Team("AZTECHS", 157, "True", "NE").check_if_team_same_district(
-                    Team("AZTECHS", 12566, "True", "NE"))
+def _robot(number: int, year: Optional[int]) -> Robot:
+    """Builds a Robot for the given year without touching the dataset."""
+    robot = Robot("TEST", number, True, "NE")
+    robot.year = year
+    return robot
+
+
+class TestAlliance:
+    """Tests for the Alliance class."""
+    def test_alliance_same_year(self) -> None:
+        """tests that an alliance builds from robots that share a year"""
+        robots = (_robot(157, 2023), _robot(48, 2023), _robot(3314, 2023))
+        alliance = Alliance(*robots)
+        assert alliance.year == 2023
+        assert alliance.robots == robots
+
+    def test_alliance_mixed_years(self) -> None:
+        """tests that an alliance rejects robots from different years"""
+        with pytest.raises(ValueError):
+            Alliance(_robot(157, 2023), _robot(48, 2022), _robot(3314, 2023))
+
+    def test_alliance_robot_without_year(self) -> None:
+        """tests that an alliance rejects a robot whose year is None"""
+        with pytest.raises(ValueError):
+            Alliance(_robot(157, 2023), _robot(48, None), _robot(3314, 2023))
+
+    def test_alliance_empty(self) -> None:
+        """tests that an alliance rejects being built with no robots"""
+        with pytest.raises(ValueError):
+            Alliance()
+
+    def test_alliance_starts_with_empty_record(self) -> None:
+        """tests that a new alliance starts with a 0-0-0 record"""
+        alliance = Alliance(_robot(157, 2023), _robot(48, 2023), _robot(3314, 2023))
+        assert alliance.record == "0-0-0"
+        assert alliance.matches_played == 0

@@ -5,12 +5,14 @@ from typing import Optional
 
 import pytest
 
-sys.path.append('.')
+sys.path.append(".")
 
 from src.team import Alliance, Robot
 
-class TestTeam:
-    """Tests for the Team class."""
+
+class TestRobot:
+    """Tests for the Robot class."""
+
     def test_team_equality_different_numbers(self) -> None:
         """tests that two teams with the same name and different numbers are not equal"""
         assert Robot("AZTECHS", 157, True, "NE") != Robot("AZTECHS", 12566, True, "NE")
@@ -18,6 +20,7 @@ class TestTeam:
     def test_team_equality_same_number(self) -> None:
         """tests that two teams with the same name and the same number are  equal"""
         assert Robot("AZTECHS", 157, True, "NE") == Robot("AZTECHS", 157, True, "NE")
+
 
 def _robot(number: int, year: Optional[int]) -> Robot:
     """Builds a Robot for the given year without touching the dataset."""
@@ -28,6 +31,7 @@ def _robot(number: int, year: Optional[int]) -> Robot:
 
 class TestAlliance:
     """Tests for the Alliance class."""
+
     def test_alliance_same_year(self) -> None:
         """tests that an alliance builds from robots that share a year"""
         robots = (_robot(157, 2023), _robot(48, 2023), _robot(3314, 2023))

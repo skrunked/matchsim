@@ -120,7 +120,7 @@ class Alliance(Team, Iterable[Robot], Sized):
         if not isinstance(other, Alliance):
             return NotImplemented
         return self.robots == other.robots
-    
+
     def __str__(self) -> str:
         return self.label
 

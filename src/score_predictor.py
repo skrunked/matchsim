@@ -25,7 +25,7 @@ class SimpleAverageModel(ScoreModel):  # pylint: disable=R0903
     @classmethod
     def predict_score(cls, alliance: Alliance) -> int:
         """Gets the provided alliance's predicted score.
-        
+
         Args:
             alliance : Alliance
                 The alliance to predict a score for.
@@ -50,7 +50,7 @@ class SimpleAverageModel(ScoreModel):  # pylint: disable=R0903
 
 class GaussianRandomModel(ScoreModel):  # pylint: disable=R0903
     """A model which takes the average score of all 3 robots
-    on an alliance, and gets a random score based on a Gaussian 
+    on an alliance, and gets a random score based on a Gaussian
     distribution from each team's scores' standard deviations.."""
 
     @classmethod
@@ -64,7 +64,8 @@ class GaussianRandomModel(ScoreModel):  # pylint: disable=R0903
             int: the predicted score for the alliance.
         """
         if any(
-            (robot.average_score is None or robot.score_std is None) for robot in alliance
+            (robot.average_score is None or robot.score_std is None)
+            for robot in alliance
         ):
             raise ValueError(
                 f"One or more robots have no recorded matches for the year {alliance.year}."

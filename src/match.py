@@ -1,44 +1,15 @@
 """Represents a match played in the FIRST Robotics Competition."""
 
-import math
-
 import sys
 
 sys.path.append(".")
 
-from src.team_stats import load_robot
+# from src.team_stats import load_robot
 from src.team import Alliance
+from src.score_predictor import ScoreModel, SimpleAverageModel, GaussianRandomModel
 
 
-def _alliance_score(alliance: Alliance) -> int:
-    """Gets the provided alliance's predicted score.
-    It's a very naïve way of calculating the score;
-    simply takes the floor of the average score across all robots in the alliance.
-
-    Args:
-        alliance : Alliance
-            The alliance to predict a score for.
-    Returns:
-        int: the predicted score for the alliance.
-    """
-    if any(robot.average_score is None for robot in alliance):
-        raise ValueError(
-            f"One or more robots have no recorded matches for the year {alliance.year}."
-        )
-
-    validated_scores = [
-        # Prune None values to prevent MyPy from complaining.
-        # Any robot having None as its average score would already raise a ValueError.
-        robot.average_score
-        for robot in alliance
-        if robot.average_score is not None
-    ]
-
-    score = math.floor(sum(validated_scores) / len(alliance))
-    return score
-
-
-def _record_results(a: Alliance, result: str, score: int) -> None:
+def _record_match_results(a: Alliance, result: str, score: int) -> None:
     """Updates the the provided `Alliance` based on the result of the match.
 
     Args:
@@ -77,7 +48,9 @@ def _record_results(a: Alliance, result: str, score: int) -> None:
     ) / a.matches_played
 
 
-def simulate_match(red: Alliance, blue: Alliance) -> str:
+def simulate_match(
+    red: Alliance, blue: Alliance, model: type[ScoreModel] = SimpleAverageModel
+) -> str:
     """Simulates a match between two alliances.
     Args:
         red : Alliance
@@ -94,32 +67,35 @@ def simulate_match(red: Alliance, blue: Alliance) -> str:
         f"\n Red Alliance: {red} \n Blue Alliance: {blue}"
     )
 
-    red_score = _alliance_score(red)
+    red_score = model.predict_score(red)
     print(f"RED ALLIANCE SCORE: {red_score}")
-    blue_score = _alliance_score(blue)
+    blue_score = model.predict_score(blue)
     print(f"BLUE ALLIANCE SCORE: {blue_score}")
 
     if red_score < blue_score:
         print("BLUE ALLIANCE WIN!")
-        _record_results(red, "loss", red_score)
-        _record_results(blue, "win", blue_score)
+        _record_match_results(red, "loss", red_score)
+        _record_match_results(blue, "win", blue_score)
         return "blue"
 
     if red_score > blue_score:
         print("RED ALLIANCE WIN!")
-        _record_results(red, "win", red_score)
-        _record_results(blue, "loss", blue_score)
+        _record_match_results(red, "win", red_score)
+        _record_match_results(blue, "loss", blue_score)
         return "red"
 
     print("TIE!")
-    _record_results(red, "tie", red_score)
-    _record_results(blue, "tie", blue_score)
+    _record_match_results(red, "tie", red_score)
+    _record_match_results(blue, "tie", blue_score)
     return "tie"
 
 
 if __name__ == "__main__":
-    r = Alliance(load_robot(157, 2023), load_robot(48, 2023), load_robot(3314, 2023))
-    b = Alliance(load_robot(8544, 2023), load_robot(4041, 2023), load_robot(1153, 2023))
-    print(simulate_match(r, b))
-    print(f"{r!r}")
-    print(f"{b!r}")
+    # r = Alliance(load_robot(157, 2023), load_robot(48, 2023), load_robot(3314, 2023))
+    # b = Alliance(load_robot(8544, 2023), load_robot(4041, 2023), load_robot(1153, 2023))
+    r = Alliance.from_numbers(2023, 157, 48, 3314)
+    b = Alliance.from_numbers(2023, 8544, 4041, 1153)
+
+    print(simulate_match(r, b, GaussianRandomModel))
+    # print(f"{r!r}")
+    # print(f"{b!r}")

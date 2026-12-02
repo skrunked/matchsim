@@ -49,7 +49,10 @@ def _record_match_results(a: Alliance, result: str, score: int) -> None:
 
 
 def simulate_match(
-    red: Alliance, blue: Alliance, model: type[ScoreModel] = SimpleAverageModel
+    red: Alliance,
+    blue: Alliance,
+    model: type[ScoreModel] = SimpleAverageModel,
+    verbose: bool = False,
 ) -> str:
     """Simulates a match between two alliances.
     Args:
@@ -62,29 +65,36 @@ def simulate_match(
     """
     if red.year != blue.year:
         raise ValueError("Both alliances must be from the same year.")
-    print(
-        f"Simulating Match for {red.year} season!"
-        f"\n Red Alliance: {red} \n Blue Alliance: {blue}"
-    )
+    if verbose:
+        print(
+            f"Simulating Match for {red.year} season!"
+            f"\n Red Alliance: {red} \n Blue Alliance: {blue}"
+        )
 
     red_score = model.predict_score(red)
-    print(f"RED ALLIANCE SCORE: {red_score}")
     blue_score = model.predict_score(blue)
-    print(f"BLUE ALLIANCE SCORE: {blue_score}")
+    if verbose:
+        print(f"RED ALLIANCE SCORE: {red_score}")
+        print(f"BLUE ALLIANCE SCORE: {blue_score}")
+    else:
+        print(f"{red_score}-{blue_score}")
 
     if red_score < blue_score:
-        print("BLUE ALLIANCE WIN!")
+        if verbose:
+            print("BLUE ALLIANCE WIN!")
         _record_match_results(red, "loss", red_score)
         _record_match_results(blue, "win", blue_score)
         return "blue"
 
     if red_score > blue_score:
-        print("RED ALLIANCE WIN!")
+        if verbose:
+            print("RED ALLIANCE WIN!")
         _record_match_results(red, "win", red_score)
         _record_match_results(blue, "loss", blue_score)
         return "red"
 
-    print("TIE!")
+    if verbose:
+        print("TIE!")
     _record_match_results(red, "tie", red_score)
     _record_match_results(blue, "tie", blue_score)
     return "tie"
@@ -97,5 +107,5 @@ if __name__ == "__main__":
     b = Alliance.from_numbers(2023, 8544, 4041, 1153)
 
     print(simulate_match(r, b, GaussianRandomModel))
-    # print(f"{r!r}")
-    # print(f"{b!r}")
+    print(f"{r!r}")
+    print(f"{b!r}")

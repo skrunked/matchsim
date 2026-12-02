@@ -10,23 +10,23 @@ sys.path.append(".")
 from src.team import Alliance, Robot
 
 
-class TestRobot:
-    """Tests for the Robot class."""
-
-    def test_team_equality_different_numbers(self) -> None:
-        """tests that two teams with the same name and different numbers are not equal"""
-        assert Robot("AZTECHS", 157, True, "NE") != Robot("AZTECHS", 12566, True, "NE")
-
-    def test_team_equality_same_number(self) -> None:
-        """tests that two teams with the same name and the same number are  equal"""
-        assert Robot("AZTECHS", 157, True, "NE") == Robot("AZTECHS", 157, True, "NE")
-
-
 def _robot(number: int, year: Optional[int]) -> Robot:
     """Builds a Robot for the given year without touching the dataset."""
     robot = Robot("TEST", number, True, "NE")
     robot.year = year
     return robot
+
+
+class TestRobot:
+    """Tests for the Robot class."""
+
+    def test_team_equality_different_numbers(self) -> None:
+        """tests that two teams with the same name and different numbers are not equal"""
+        assert _robot(157, 2023) != _robot(12566, 2023)
+
+    def test_team_equality_same_number(self) -> None:
+        """tests that two teams with the same name and the same number are  equal"""
+        assert _robot(157, 2023) == _robot(157, 2023)
 
 
 class TestAlliance:
@@ -59,3 +59,15 @@ class TestAlliance:
         alliance = Alliance(_robot(157, 2023), _robot(48, 2023), _robot(3314, 2023))
         assert alliance.record == "0-0-0"
         assert alliance.matches_played == 0
+
+    def test_alliance_equality_same_robots(self) -> None:
+        """tests that two Alliances are equal when containing the same robots"""
+        a1 = Alliance(_robot(157, 2023), _robot(48, 2023), _robot(3314, 2023))
+        a2 = Alliance(_robot(157, 2023), _robot(48, 2023), _robot(3314, 2023))
+        assert a1 == a2
+
+    def test_alliance_equality_different_robots(self) -> None:
+        """tests that two Alliances are not equal when containing different robots"""
+        a1 = Alliance(_robot(157, 2023), _robot(48, 2023), _robot(3314, 2023))
+        a2 = Alliance(_robot(4414, 2023), _robot(1323, 2023), _robot(4096, 2023))
+        assert a1 != a2

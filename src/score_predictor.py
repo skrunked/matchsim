@@ -25,9 +25,7 @@ class SimpleAverageModel(ScoreModel):  # pylint: disable=R0903
     @classmethod
     def predict_score(cls, alliance: Alliance) -> int:
         """Gets the provided alliance's predicted score.
-        It's a very naïve way of calculating the score;
-        simply takes the floor of the average score across all robots in the alliance.
-
+        
         Args:
             alliance : Alliance
                 The alliance to predict a score for.
@@ -41,7 +39,6 @@ class SimpleAverageModel(ScoreModel):  # pylint: disable=R0903
 
         validated_scores = [
             # Prune None values to prevent MyPy from complaining.
-            # Any robot having None as its average score would already raise a ValueError.
             robot.average_score
             for robot in alliance
             if robot.average_score is not None
@@ -52,12 +49,13 @@ class SimpleAverageModel(ScoreModel):  # pylint: disable=R0903
 
 
 class GaussianRandomModel(ScoreModel):  # pylint: disable=R0903
-    """A simple model which takes the average score of all 3 robots on an alliance."""
+    """A model which takes the average score of all 3 robots
+    on an alliance, and gets a random score based on a Gaussian 
+    distribution from each team's scores' standard deviations.."""
 
     @classmethod
     def predict_score(cls, alliance: Alliance) -> int:
         """Gets the provided alliance's predicted score.
-
 
         Args:
             alliance : Alliance
@@ -74,7 +72,6 @@ class GaussianRandomModel(ScoreModel):  # pylint: disable=R0903
 
         validated_scores = [
             # Prune None values to prevent MyPy from complaining.
-            # Any robot having None as its average score would already raise a ValueError.
             random.gauss(robot.average_score, robot.score_std)
             for robot in alliance
             if robot.average_score is not None and robot.score_std is not None

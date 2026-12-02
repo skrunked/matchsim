@@ -30,7 +30,7 @@ def main() -> None:
         ba = input("Please enter 3 team numbers: ").split()
         b1, b2, b3 = int(ba[0]), int(ba[1]), int(ba[2])
         blue = Alliance.from_numbers(y, b1, b2, b3)
-        print(f"RED alliance created! {blue}")
+        print(f"BLUE alliance created! {blue}")
 
         m = int(input("How many matches would you like to simulate?: "))
         if m < 0:

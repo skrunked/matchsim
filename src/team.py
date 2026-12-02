@@ -1,10 +1,15 @@
 """Object representations of concepts crucial to my project."""
 
 from collections.abc import Iterable, Iterator, Sized
+from abc import ABC, abstractmethod
 from typing import Optional
 
+import sys
 
-class Team:  # pylint: disable=too-many-instance-attributes
+sys.path.append(".")
+
+
+class Team(ABC):  # pylint: disable=too-many-instance-attributes
     """Represents a team playing in the FIRST Robotics Competition"""
 
     def __init__(self, year: Optional[int] = None) -> None:
@@ -24,9 +29,14 @@ class Team:  # pylint: disable=too-many-instance-attributes
         """Gets the team's win-loss-tie record, e.g. "3-1-0"."""
         return f"{self.wins}-{self.losses}-{self.ties}"
 
+    @property
+    @abstractmethod
+    def label(self) -> str:
+        """Holds a label for a Team to reduce redundancy of reimplementing repr."""
+
     def __repr__(self) -> str:
         return (
-            f"record={self.record}, "
+            f"{type(self).__name__}({self.label}, year={self.year}, record={self.record}, "
             f"matches={self.matches_played}, avg={self.average_score}, std={self.score_std}, "
             f"avg_win={self.average_win_score}, avg_loss={self.average_loss_score})"
         )
@@ -51,13 +61,9 @@ class Robot(Team):
             return NotImplemented
         return self.number == other.number
 
-    def __repr__(self) -> str:
-        return (
-            f"Robot({self.number} {self.name!r}, year={self.year}, "
-            f"record={self.record}, "
-            f"matches={self.matches_played}, avg={self.average_score}, std={self.score_std}, "
-            f"avg_win={self.average_win_score}, avg_loss={self.average_loss_score})"
-        )
+    @property
+    def label(self) -> str:
+        return f"{self.number} {self.name} "
 
 
 class Alliance(Team, Iterable[Robot], Sized):
@@ -78,21 +84,40 @@ class Alliance(Team, Iterable[Robot], Sized):
         super().__init__(year=self.robots[0].year)
 
     @property
-    def robot_names(self) -> str:
+    def label(self) -> str:
         """Gets the names of all robots in the alliance."""
-        names = [f"{robot.number} {robot.name}" for robot in self.robots]
+        names = [f"{robot.label}" for robot in self.robots]
         return str(names)
 
-    def __str__(self) -> str:
-        return self.robot_names
+    @classmethod
+    def from_numbers(cls, year: int, *nums: int) -> Alliance:
+        """Constructs an alliance from a set of team numbers.
+        Args:
+            year: int
+                The year to get data from.
+            robots: int
+                Team numbers of robotots to get
 
-    def __repr__(self) -> str:
-        return (
-            f"Alliance({self.robot_names}, year={self.year}, "
-            f"record={self.record}, "
-            f"matches={self.matches_played}, avg={self.average_score}, std={self.score_std}, "
-            f"avg_win={self.average_win_score}, avg_loss={self.average_loss_score})"
-        )
+        """
+        # Imported within method to prevent circular dependency
+        from src.team_stats import load_robot  # pylint: disable=C0415
+
+        if len(nums) == 0 or len(nums) > 3:
+            raise ValueError(
+                "Invalid set of robots provided. Ensure you provided up to 3 unique robots, "
+                "and all robots on the alliance competed in the provided year."
+            )
+        try:
+            robots: list[Robot] = [load_robot(n, year) for n in nums]
+        except ValueError as ve:
+            raise ValueError(
+                f"One or more teams has no data for the year {year}."
+            ) from ve
+
+        return Alliance(*robots)
+
+    def __str__(self) -> str:
+        return self.label
 
     def __iter__(self) -> Iterator[Robot]:
         """Returns an iterator over the robots in the alliance."""

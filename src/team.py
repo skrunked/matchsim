@@ -116,6 +116,11 @@ class Alliance(Team, Iterable[Robot], Sized):
 
         return Alliance(*robots)
 
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, Alliance):
+            return NotImplemented
+        return self.robots == other.robots
+    
     def __str__(self) -> str:
         return self.label
 

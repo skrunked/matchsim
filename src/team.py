@@ -96,7 +96,7 @@ class Alliance(Team, Iterable[Robot], Sized):
             year: int
                 The year to get data from.
             robots: int
-                Team numbers of robotots to get
+                Team numbers of robots to get
 
         """
         # Imported within method to prevent circular dependency
@@ -117,6 +117,7 @@ class Alliance(Team, Iterable[Robot], Sized):
         return Alliance(*robots)
 
     def __eq__(self, other: object) -> bool:
+        """Two `Alliance`s are equal if they contain the same robots."""
         if not isinstance(other, Alliance):
             return NotImplemented
         return self.robots == other.robots

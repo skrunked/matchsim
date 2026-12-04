@@ -25,7 +25,7 @@ class TestRobot:
         assert _robot(157, 2023) != _robot(12566, 2023)
 
     def test_team_equality_same_number(self) -> None:
-        """tests that two teams with the same name and the same number are  equal"""
+        """tests that two teams with the same name and the same number are equal"""
         assert _robot(157, 2023) == _robot(157, 2023)
 
 
